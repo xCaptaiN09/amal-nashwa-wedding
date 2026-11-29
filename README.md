@@ -1,4 +1,4 @@
-# Amal & Nashwa | Wedding Invitation
+# Ajas & Nashwa | Wedding Invitation
 
 An interactive wedding invitation for Amal Ajas and Nashwa Maryam. The site pairs Golden Allure Serif and Script with an espresso, copper, and ivory palette inspired by the original invitation.
 
