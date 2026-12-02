@@ -110,10 +110,10 @@ const apply = (el, name, value) => el.style.setProperty(name, value);
 function unseal(progress) {
   if (progress === lastLetter) return;
   lastLetter = progress;
-  const wax = phase(progress, 0, .22);
-  const hinge = phase(progress, .10, .55);
-  const draw = phase(progress, .38, .93);
-  const settle = phase(progress, .76, 1);
+  const wax = phase(progress, 0, .16);
+  const hinge = phase(progress, .08, .42);
+  const draw = phase(progress, .26, .72);
+  const settle = phase(progress, .58, .82);
   apply(letterStage, '--wax-opacity', 1 - wax);
   apply(letterStage, '--wax-y', -.16 * wax);
   apply(letterStage, '--wax-spin', (-9 + 26 * wax) + 'deg');
@@ -129,7 +129,7 @@ function unseal(progress) {
   apply(letterStage, '--pocket-opacity', 1 - .91 * settle);
   apply(letterStage, '--shadow-opacity', .18 * (1 - draw));
   const hint = $('.letter-progress > span');
-  const hintText = progress > .95 ? 'Our invitation' : 'Scroll to unseal';
+  const hintText = progress > .82 ? 'Our invitation' : 'Scroll to unseal';
   if (hint.textContent !== hintText) hint.textContent = hintText;
   apply(letterStage, '--unsealed', (100 * progress).toFixed(1) + '%');
 }
@@ -153,13 +153,13 @@ function poseDeck(cursor) {
     const distance = index - cursor;
     const behind = clamp(distance, 0, 3);
     const away = clamp(-distance, 0, 1);
-    const x = behind * 9 - away * 99;
-    const y = behind * 1.4 - Math.sin(away * Math.PI / 2) * 8;
-    const depth = -behind * 37 + away * 62;
-    const roll = -3 + 5 * behind - 17 * away;
-    const yaw = -3 - 8 * behind + 57 * away;
+    const x = behind * 9 + away * 68;
+    const y = behind * 1.4 - Math.sin(away * Math.PI / 2) * 14;
+    const depth = -behind * 37 + away * 50;
+    const roll = -3 + 5 * behind + 15 * away;
+    const yaw = -3 - 8 * behind - 32 * away;
     figure.style.transform = 'translate3d(' + x + '%,' + y + '%,' + depth + 'px) rotateY(' + yaw + 'deg) rotateZ(' + roll + 'deg)';
-    figure.style.opacity = (1 - phase(away, .49, 1)) * (1 - phase(distance, 2.6, 3.2));
+    figure.style.opacity = (1 - phase(away, .05, .42)) * (1 - phase(distance, 2.6, 3.2));
     figure.style.zIndex = photos.length - index;
   });
   selectPhoto(clamp(Math.floor(cursor + .55), 0, photos.length - 1));
@@ -285,11 +285,24 @@ expanded.addEventListener('touchstart',e=>{touchX=e.touches[0].clientX;},{passiv
 expanded.addEventListener('touchend',e=>{const d=e.changedTouches[0].clientX-touchX;if(Math.abs(d)>45)turn(d<0?1:-1);},{passive:true});
 
 function updateCountdown(){
-  const now=Date.now(), start=Date.parse('2027-01-02T16:00:00+05:30'), end=Date.parse('2027-01-02T21:00:00+05:30');
-  const el=$('#countdown');el.hidden=now>=end;
-  const left=Math.max(0,start-now), days=Math.floor(left/86400000), hours=Math.floor(left/3600000)%24;
-  if(now>=start)el.textContent='The celebration is underway.';
-  else if(!days&&!hours)el.textContent='Our celebration begins in less than an hour.';
-  else el.textContent=(days?days+(days===1?' day':' days')+' and ':'')+hours+(hours===1?' hour':' hours')+' until we celebrate.';
+  const now=Date.now(), start=Date.parse("2027-01-02T16:00:00+05:30"), end=Date.parse("2027-01-02T21:00:00+05:30");
+  const el=$("#countdown"), grid=$(".cd-grid",el), hg=$(".hourglass",el), note=$("#cd-note");
+  el.hidden=now>=end;
+  if(now>=end)return;
+  if(now>=start){
+    grid.hidden=hg.hidden=true;
+    note.hidden=false;
+    note.textContent="The celebration is underway.";
+    return;
+  }
+  grid.hidden=hg.hidden=false;
+  note.hidden=true;
+  const left=Math.max(0,start-now);
+  const d=Math.floor(left/86400000), h=Math.floor(left/3600000)%24, m=Math.floor(left/60000)%60, s=Math.floor(left/1000)%60;
+  const pad=n=>String(n).padStart(2,"0");
+  $("#cd-d").textContent=pad(d);
+  $("#cd-h").textContent=pad(h);
+  $("#cd-m").textContent=pad(m);
+  $("#cd-s").textContent=pad(s);
 }
-updateCountdown();setInterval(updateCountdown,60000);
+updateCountdown();setInterval(updateCountdown,1000);
